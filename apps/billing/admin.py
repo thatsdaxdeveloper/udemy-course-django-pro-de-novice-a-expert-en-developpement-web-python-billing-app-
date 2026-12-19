@@ -6,7 +6,7 @@ from apps.billing.models import Invoice, Article, Customer
 # Register your models here.
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
-    list_display = ("name", "city", "age_range", "created_by", "created_at")
+    list_display = ("name", "sex", "city", "age_range", "created_by", "created_at")
 
 
 @admin.register(Article)

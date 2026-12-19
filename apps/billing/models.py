@@ -14,12 +14,17 @@ class Customer(models.Model):
         FROM_36_TO_50 = "36_50", "36 à 50 ans"
         OVER_50 = "over_50", "Plus de 50 ans"
 
+    class SexType(models.TextChoices):
+        MALE = "M", "Male"
+        FEMALE = "F", "Female"
+
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="registered_customers",
     )
     name = models.CharField(max_length=120)
+    sex = models.CharField(max_length=1, choices=SexType.choices, blank=True)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=20, blank=True)
     address = models.CharField(max_length=200, blank=True)
