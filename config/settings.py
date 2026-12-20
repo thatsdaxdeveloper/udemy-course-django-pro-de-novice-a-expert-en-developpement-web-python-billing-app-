@@ -24,7 +24,11 @@ SECRET_KEY = 'django-insecure-4jc(kk^jcth_b#&fugn&5dr8m#r42i1jiphc3c4gdt)_^4f2_0
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    # "localhost",
+    # "127.0.0.1",
+    # "flatbed-stingy-cube.ngrok-free.dev",
+]
 
 # Application definition
 

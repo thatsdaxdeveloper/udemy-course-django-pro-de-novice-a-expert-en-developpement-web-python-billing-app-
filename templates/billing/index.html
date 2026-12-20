@@ -4,8 +4,15 @@
 {% block title %}Accueil | Facturation{% endblock %}
 
 {% block content %}
+{% for message in messages %}
+<p class="{{ message.tags }}">{{ message }}</p>
+{% endfor %}
 <h2>Bienvenue dans votre espace de facturation</h2>
+<a type="button" class="btn-solid theme-primary" href="{% url 'billing:add_invoice' %}">Enregister une nouvelle facture</a>
+<a type="button" class="btn-solid theme-primary" href="{% url 'billing:register_customer' %}">Enregister un nouveau
+  client</a>
 <p>Retrouvez ici votre application de facturation.</p>
+
 <table class="table">
   <thead>
   <tr>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau client | Facturation{% endblock %}
+
+{% block content %}
+<h2>Enregistrer un nouveau client</h2>
+<form method="post">
+  {% csrf_token %}
+  <p>
+    <label for="name">Nom *</label>
+    <input type="text" id="name" name="name" maxlength="120" required value="{{ form.name.value|default_if_none:'' }}">
+  </p>
+  {% for error in form.name.errors %}
+  <p class="error">{{ error }}</p>
+  {% endfor %}
+  <p>
+    <label for="sex">Sexe</label>
+    <select id="sex" name="sex">
+      <option value="">Sélectionner</option>
+      <option value="M">Masculin</option>
+      <option value="F">Féminin</option>
+    </select>
+  </p>
+  <p>
+    <label for="email">Adresse e-mail</label>
+    <input type="email" id="email" name="email" maxlength="254">
+  </p>
+  <p>
+    <label for="phone">Téléphone</label>
+    <input type="tel" id="phone" name="phone" maxlength="20">
+  </p>
+  <p>
+    <label for="address">Adresse</label>
+    <input type="text" id="address" name="address" maxlength="200">
+  </p>
+  <p>
+    <label for="city">Ville</label>
+    <input type="text" id="city" name="city" maxlength="100">
+  </p>
+  <p>
+    <label for="age_range">Tranche d’âge</label>
+    <select id="age_range" name="age_range">
+      <option value="">Sélectionner</option>
+      <option value="under_18">Moins de 18 ans</option>
+      <option value="18_25">18 à 25 ans</option>
+      <option value="26_35">26 à 35 ans</option>
+      <option value="36_50">36 à 50 ans</option>
+      <option value="over_50">Plus de 50 ans</option>
+    </select>
+  </p>
+  <button type="submit" class="btn-solid theme-primary">Enregistrer</button>
+  <a href="{% url 'billing:index' %}">Annuler</a>
+  {% if messages %}
+  {% for message in messages %}
+  <p class="{{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+  {% endif %}
+</form>
+{% endblock %}
