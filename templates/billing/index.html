@@ -30,7 +30,7 @@
     <th scope="row">{{ invoice.id }}</th>
     <td>{{ invoice.customer }}</td>
     <td>{{ invoice.created_by }}</td>
-    <td>{{ invoice.invoice_type }}</td>
+    <td>{{ invoice.get_invoice_type_display }}</td>
     <td>
       {% if invoice.paid %}
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="green" class="bi bi-check-circle-fill"
@@ -55,4 +55,30 @@
   {% endfor %}
   </tbody>
 </table>
+
+<div class="pagination">
+    <span class="step-links">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">&laquo; first</a>
+            <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+
+      {% for page in page_obj.paginator.page_range %}
+        {% if page_obj.number == page %}
+            <span class="current">{{ page }}</span>
+        {% else %}
+            <a href="?page={{ page }}">{{ page }}</a>
+        {% endif %}
+      {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
 {% endblock %}
