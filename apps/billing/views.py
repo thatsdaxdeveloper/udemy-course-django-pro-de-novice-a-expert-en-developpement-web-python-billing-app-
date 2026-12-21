@@ -2,7 +2,9 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from apps.billing.forms import ArticleFormSet, CustomerForm, InvoiceForm
 from apps.billing.models import Invoice
@@ -18,7 +20,7 @@ def index(request):
             Q(customer__name__icontains=query)
         )
 
-    paginator = Paginator(invoices, 2)
+    paginator = Paginator(invoices, 10)
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
@@ -68,4 +70,25 @@ def add_invoice(request):
 
     return render(request, "billing/add_invoice.html", {"form": form, "articles": articles})
 
-    
+
+@require_POST
+def toggle_invoice_paid(request, invoice_id):
+    if request.method == "POST":
+        invoice = get_object_or_404(Invoice, pk=invoice_id)
+        invoice.paid = not invoice.paid
+        invoice.save(update_fields=["paid"])
+        messages.success(request, "Statut de la facture mis à jour avec succès.")
+
+    page = request.POST.get("page", "1")
+    return redirect(f"{reverse('billing:index')}?page={page}")
+
+
+@require_POST
+def delete_invoice(request, invoice_id):
+    if request.method == "POST":
+        invoice = get_object_or_404(Invoice, pk=invoice_id)
+        invoice.delete()
+        messages.success(request, "Facture supprimée avec succès.")
+
+    page = request.POST.get("page", "1")
+    return redirect(f"{reverse('billing:index')}?page={page}")

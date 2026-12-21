@@ -8,7 +8,8 @@
 <p class="{{ message.tags }}">{{ message }}</p>
 {% endfor %}
 <h2>Bienvenue dans votre espace de facturation</h2>
-<a type="button" class="btn-solid theme-primary" href="{% url 'billing:add_invoice' %}">Enregister une nouvelle facture</a>
+<a type="button" class="btn-solid theme-primary" href="{% url 'billing:add_invoice' %}">Enregister une nouvelle
+  facture</a>
 <a type="button" class="btn-solid theme-primary" href="{% url 'billing:register_customer' %}">Enregister un nouveau
   client</a>
 <p>Retrouvez ici votre application de facturation.</p>
@@ -47,6 +48,28 @@
       {% endif %}
     </td>
     <td>{{ invoice.total_amount }}</td>
+    <td>
+      <form method="post" action="{% url 'billing:toggle_invoice_paid' invoice.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
+        <button type="submit">
+          {% if invoice.paid %}
+          Marquer comme non payée
+          {% else %}
+          Marquer comme payée
+          {% endif %}
+        </button>
+      </form>
+    </td>
+    <td>
+      <button
+          type="button"
+          class="delete-invoice"
+          data-url="{% url 'billing:delete_invoice' invoice.id %}"
+      >
+        Supprimer
+      </button>
+    </td>
   </tr>
   {% empty %}
   <tr>
@@ -55,6 +78,18 @@
   {% endfor %}
   </tbody>
 </table>
+<dialog id="delete-dialog">
+  <h2>Supprimer la facture ?</h2>
+  <p>Cette action est définitive.</p>
+
+  <form id="delete-form" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="page" value="{{ page_obj.number }}">
+
+    <button type="button" id="cancel-delete">Annuler</button>
+    <button type="submit">Supprimer</button>
+  </form>
+</dialog>
 
 <div class="pagination">
     <span class="step-links">
@@ -81,4 +116,19 @@
         {% endif %}
     </span>
 </div>
+<script>
+  const dialog = document.getElementById("delete-dialog");
+  const deleteForm = document.getElementById("delete-form");
+
+  document.querySelectorAll(".delete-invoice").forEach((button) => {
+    button.addEventListener("click", () => {
+      deleteForm.action = button.dataset.url;
+      dialog.showModal();
+    });
+  });
+
+  document.getElementById("cancel-delete").addEventListener("click", () => {
+    dialog.close();
+  });
+</script>
 {% endblock %}
