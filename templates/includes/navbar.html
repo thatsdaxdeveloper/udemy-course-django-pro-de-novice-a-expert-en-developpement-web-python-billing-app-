@@ -11,4 +11,10 @@
   <li class="nav-item">
     <a class="nav-link disabled" aria-disabled="true">Disabled</a>
   </li>
+  
 </ul>
+<form method="get" role="search">
+  <label for="invoice-search">Rechercher une facture par client</label>
+  <input id="invoice-search" type="search" name="query" value="{{ query }}" placeholder="Nom du client">
+  <button type="submit">Rechercher</button>
+</form>

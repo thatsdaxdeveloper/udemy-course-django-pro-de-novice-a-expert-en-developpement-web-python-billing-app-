@@ -16,6 +16,27 @@ class IndexTests(TestCase):
         self.assertTemplateUsed(response, 'base.html')
         self.assertContains(response, 'Bienvenue dans votre espace de facturation')
 
+    def test_search_filters_invoices_and_preserves_query_in_pagination(self):
+        user = get_user_model().objects.create_user(username="test")
+        matching = Customer.objects.create(name="Alice & Co", created_by=user)
+        other = Customer.objects.create(name="Bob", created_by=user)
+        for _ in range(3):
+            Invoice.objects.create(customer=matching, created_by=user)
+        Invoice.objects.create(customer=other, created_by=user)
+
+        response = self.client.get(reverse("billing:index"), {"q": "  ALICE &  "})
+
+        self.assertEqual(response.context["page_obj"].paginator.count, 3)
+        self.assertContains(response, 'value="ALICE &amp;"')
+        self.assertContains(response, '?q=ALICE%20%26&amp;page=2', html=False)
+        response = self.client.get(reverse("billing:index"), {"q": "ALICE &", "page": 2})
+        self.assertEqual(len(response.context["page_obj"]), 1)
+        self.assertEqual(response.context["page_obj"][0].customer, matching)
+
+    def test_search_with_no_results(self):
+        response = self.client.get(reverse("billing:index"), {"q": "absent"})
+        self.assertContains(response, "No invoices found")
+
 
 class AddInvoiceTests(TestCase):
     def setUp(self):

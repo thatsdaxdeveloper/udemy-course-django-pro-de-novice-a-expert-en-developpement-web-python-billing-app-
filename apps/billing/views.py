@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import render, redirect
 
 from apps.billing.forms import ArticleFormSet, CustomerForm, InvoiceForm
@@ -9,7 +10,13 @@ from apps.billing.models import Invoice
 
 # Create your views here.
 def index(request):
+    query = request.GET.get("query", "").strip()
     invoices = Invoice.objects.select_related("customer", "created_by").all()
+
+    if query:
+        invoices = invoices.filter(
+            Q(customer__name__icontains=query)
+        )
 
     paginator = Paginator(invoices, 2)
 
@@ -18,6 +25,7 @@ def index(request):
 
     context = {
         "page_obj": page_obj,
+        "query": query
     }
     return render(request, "billing/index.html", context)
 
