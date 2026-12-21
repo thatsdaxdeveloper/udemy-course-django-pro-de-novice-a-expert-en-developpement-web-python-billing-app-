@@ -11,7 +11,7 @@ from apps.billing.models import Invoice
 def index(request):
     invoices = Invoice.objects.select_related("customer", "created_by").all()
 
-    paginator = Paginator(invoices, 1)
+    paginator = Paginator(invoices, 2)
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
@@ -57,5 +57,7 @@ def add_invoice(request):
                     article.save()
             messages.success(request, "Facture enregistrée avec succès.")
             return redirect("billing:index")
+
+    return render(request, "billing/add_invoice.html", {"form": form, "articles": articles})
 
     

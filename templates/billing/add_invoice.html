@@ -6,45 +6,187 @@
 <h2>Enregistrer une nouvelle facture</h2>
 <form method="post">
   {% csrf_token %}
-  {{ form.non_field_errors }}
-  {% for field in form %}
-  <p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>
-  {% endfor %}
+  <div class="form-group">
+    <label for="id_customer">Client</label>
 
-  <h3>Articles</h3>
-  {{ articles.management_form }}
-  {{ articles.non_form_errors }}
-  <div id="articles">
-    {% for article in articles %}
-    <fieldset>
-      <legend>Article {{ forloop.counter }}</legend>
-      {{ article.non_field_errors }}
-      {% for field in article.visible_fields %}
-      <p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>
+    <select name="customer" id="id_customer" class="form-control">
+      <option value="">Sélectionner un client</option>
+
+      {% for customer in form.fields.customer.queryset %}
+      <option value="{{ customer.pk }}"
+          {% if form.customer.value|stringformat:"s" == customer.pk|stringformat:"s" %}selected{% endif %}>
+      {{ customer.name }}
+      </option>
       {% endfor %}
-      {% for field in article.hidden_fields %}{{ field }}{% endfor %}
-    </fieldset>
+    </select>
+
+    {% for error in form.customer.errors %}
+    <p class="error">{{ error }}</p>
     {% endfor %}
   </div>
-  <template id="empty-article">
-    <fieldset>
-      <legend>Nouvel article</legend>
-      {% for field in articles.empty_form.visible_fields %}
-      <p>{{ field.label_tag }} {{ field }}</p>
+
+  <div class="form-group">
+    <label for="id_invoice_type">Type de facture</label>
+
+    <select name="invoice_type" id="id_invoice_type" class="form-control">
+      {% for value, label in form.fields.invoice_type.choices %}
+      <option value="{{ value }}"
+          {% if form.invoice_type.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+      {{ label }}
+      </option>
       {% endfor %}
-      {% for field in articles.empty_form.hidden_fields %}{{ field }}{% endfor %}
+    </select>
+
+    {% for error in form.invoice_type.errors %}
+    <p class="error">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="form-group">
+    <label for="id_paid">Payée</label>
+    <input type="checkbox" name="paid" id="id_paid"
+        {% if form.paid.value %}checked{% endif %}>
+
+    {% for error in form.paid.errors %}
+    <p class="error">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="form-group">
+    <label for="id_comment">Commentaire</label>
+    <textarea name="comment" id="id_comment" class="form-control">{{ form.comment.value|default_if_none:"" }}</textarea>
+
+    {% for error in form.comment.errors %}
+    <p class="error">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <h3>Articles</h3>
+
+{{ articles.management_form }}
+{{ articles.non_form_errors }}
+
+<div id="articles">
+    {% for article in articles %}
+        <fieldset>
+            <legend>Article {{ forloop.counter }}</legend>
+
+            {{ article.id }}
+
+            <div class="form-group">
+                <label for="{{ article.name.id_for_label }}">Nom</label>
+                <input
+                    type="text"
+                    name="{{ article.name.html_name }}"
+                    id="{{ article.name.id_for_label }}"
+                    value="{{ article.name.value|default_if_none:'' }}"
+                >
+                {% for error in article.name.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ article.description.id_for_label }}">Description</label>
+                <textarea
+                    name="{{ article.description.html_name }}"
+                    id="{{ article.description.id_for_label }}"
+                >{{ article.description.value|default_if_none:'' }}</textarea>
+                {% for error in article.description.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ article.quantity.id_for_label }}">Quantité</label>
+                <input
+                    type="number"
+                    name="{{ article.quantity.html_name }}"
+                    id="{{ article.quantity.id_for_label }}"
+                    value="{{ article.quantity.value|default_if_none:'' }}"
+                >
+                {% for error in article.quantity.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ article.price.id_for_label }}">Prix unitaire</label>
+                <input
+                    type="number"
+                    name="{{ article.price.html_name }}"
+                    id="{{ article.price.id_for_label }}"
+                    value="{{ article.price.value|default_if_none:'' }}"
+                    step="0.01"
+                >
+                {% for error in article.price.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            {{ article.non_field_errors }}
+        </fieldset>
+    {% endfor %}
+</div>
+
+<template id="empty-article">
+    <fieldset>
+        <legend>Nouvel article</legend>
+
+        <div class="form-group">
+            <label for="{{ articles.empty_form.name.id_for_label }}">Nom</label>
+            <input
+                type="text"
+                name="{{ articles.empty_form.name.html_name }}"
+                id="{{ articles.empty_form.name.id_for_label }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="{{ articles.empty_form.description.id_for_label }}">Description</label>
+            <textarea
+                name="{{ articles.empty_form.description.html_name }}"
+                id="{{ articles.empty_form.description.id_for_label }}"
+            ></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ articles.empty_form.quantity.id_for_label }}">Quantité</label>
+            <input
+                type="number"
+                name="{{ articles.empty_form.quantity.html_name }}"
+                id="{{ articles.empty_form.quantity.id_for_label }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="{{ articles.empty_form.price.id_for_label }}">Prix unitaire</label>
+            <input
+                type="number"
+                name="{{ articles.empty_form.price.html_name }}"
+                id="{{ articles.empty_form.price.id_for_label }}"
+                step="0.01"
+            >
+        </div>
     </fieldset>
-  </template>
-  <button type="button" id="add-article">Ajouter un article</button>
-  <button type="submit" class="btn-solid theme-primary">Enregistrer</button>
-  <a href="{% url 'billing:index' %}">Annuler</a>
-</form>
+</template>
+
+<button type="button" id="add-article">Ajouter un article</button>
+<button type="submit" class="btn-solid theme-primary">Enregistrer</button>
+<a href="{% url 'billing:index' %}">Annuler</a>
 <script>
-  document.getElementById('add-article').addEventListener('click', function () {
-    const total = document.getElementById('id_invoice_articles-TOTAL_FORMS');
-    const template = document.getElementById('empty-article').innerHTML;
-    document.getElementById('articles').insertAdjacentHTML('beforeend', template.replaceAll('__prefix__', total.value));
-    total.value = Number(total.value) + 1;
-  });
+    document.getElementById("add-article").addEventListener("click", function () {
+        const total = document.getElementById("id_invoice_articles-TOTAL_FORMS");
+        const template = document.getElementById("empty-article").innerHTML;
+
+        document.getElementById("articles").insertAdjacentHTML(
+            "beforeend",
+            template.replaceAll("__prefix__", total.value)
+        );
+
+        total.value = Number(total.value) + 1;
+    });
 </script>
+</form>
+
 {% endblock %}

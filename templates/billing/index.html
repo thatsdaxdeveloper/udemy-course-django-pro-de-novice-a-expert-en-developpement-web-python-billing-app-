@@ -25,7 +25,7 @@
   </tr>
   </thead>
   <tbody>
-  {% for invoice in invoices %}
+  {% for invoice in page_obj %}
   <tr>
     <th scope="row">{{ invoice.id }}</th>
     <td>{{ invoice.customer }}</td>

@@ -1,0 +1,20 @@
+.form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    border-color: #6c5ce7;
+}
+
+.form-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #6c5ce7;
+}
