@@ -38,6 +38,38 @@ class IndexTests(TestCase):
         self.assertContains(response, "No invoices found")
 
 
+class DetailInvoiceTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="test")
+        customer = Customer.objects.create(name="Client exemple", created_by=user)
+        self.invoice = Invoice.objects.create(customer=customer, created_by=user, comment="Commentaire")
+        self.other_invoice = Invoice.objects.create(customer=customer, created_by=user)
+
+    def test_displays_only_invoice_articles_and_total(self):
+        Article.objects.create(invoice=self.invoice, name="Article A", description="Description A", quantity=2, price=Decimal("12.50"))
+        Article.objects.create(invoice=self.invoice, name="Article B", quantity=1, price=Decimal("3.00"))
+        Article.objects.create(invoice=self.other_invoice, name="Article ailleurs", quantity=1, price=Decimal("99.00"))
+
+        response = self.client.get(reverse("billing:detail_invoice", args=[self.invoice.pk]))
+
+        self.assertContains(response, "Client exemple")
+        self.assertContains(response, "Commentaire")
+        self.assertContains(response, "Article A")
+        self.assertContains(response, "Description A")
+        self.assertContains(response, "Article B")
+        self.assertContains(response, "Total de la facture : 28.00")
+        self.assertNotContains(response, "Article ailleurs")
+        self.assertContains(self.client.get(reverse("billing:index")), reverse("billing:detail_invoice", args=[self.invoice.pk]))
+
+    def test_invoice_without_articles(self):
+        response = self.client.get(reverse("billing:detail_invoice", args=[self.invoice.pk]))
+        self.assertContains(response, "Aucun article pour cette facture.")
+
+    def test_missing_invoice_returns_404(self):
+        response = self.client.get(reverse("billing:detail_invoice", args=[99999]))
+        self.assertEqual(response.status_code, 404)
+
+
 class AddInvoiceTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="test", password="password")

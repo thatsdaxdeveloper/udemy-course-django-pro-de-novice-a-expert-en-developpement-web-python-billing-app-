@@ -2,9 +2,12 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from weasyprint import HTML
 
 from apps.billing.forms import ArticleFormSet, CustomerForm, InvoiceForm
 from apps.billing.models import Invoice
@@ -92,3 +95,46 @@ def delete_invoice(request, invoice_id):
 
     page = request.POST.get("page", "1")
     return redirect(f"{reverse('billing:index')}?page={page}")
+
+
+def detail_invoice(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.select_related("customer", "created_by").prefetch_related("invoice_articles"),
+        pk=invoice_id,
+    )
+
+    context = {
+        "invoice": invoice,
+        "articles": invoice.invoice_articles.all(),
+    }
+    return render(request, "billing/detail_invoice.html", context)
+
+
+def invoice_pdf(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects
+        .select_related("customer", "created_by")
+        .prefetch_related("invoice_articles"),
+        pk=invoice_id,
+    )
+
+    html_string = render_to_string(
+        "billing/pdf/invoice.html",
+        {"invoice": invoice},
+    )
+
+    pdf_file = HTML(
+        string=html_string,
+        base_url=request.build_absolute_uri("/"),
+    ).write_pdf()
+
+    response = HttpResponse(
+        pdf_file,
+        content_type="application/pdf",
+    )
+
+    response["Content-Disposition"] = (
+        f'attachment; filename="facture-{invoice.id}.pdf"'
+    )
+
+    return response

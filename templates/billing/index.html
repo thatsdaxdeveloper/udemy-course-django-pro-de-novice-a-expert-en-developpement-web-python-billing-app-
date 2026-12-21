@@ -28,7 +28,7 @@
   <tbody>
   {% for invoice in page_obj %}
   <tr>
-    <th scope="row">{{ invoice.id }}</th>
+    <th scope="row"><a href="{% url 'billing:detail_invoice' invoice.id %}">{{ invoice.id }}</a></th>
     <td>{{ invoice.customer }}</td>
     <td>{{ invoice.created_by }}</td>
     <td>{{ invoice.get_invoice_type_display }}</td>

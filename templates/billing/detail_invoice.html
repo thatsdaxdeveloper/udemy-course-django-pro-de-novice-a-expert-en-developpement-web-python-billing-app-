@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Facture n°{{ invoice.id }} | Facturation{% endblock %}
+
+{% block content %}
+<h2>Détail de la facture n°{{ invoice.id }}</h2>
+<a href="{% url 'billing:invoice_pdf' invoice.id %}">
+    Télécharger la facture n°{{ invoice.id }} PDF
+</a>
+<p>Client : {{ invoice.customer }}</p>
+<p>Créée par : {{ invoice.created_by }}</p>
+<p>Type : {{ invoice.get_invoice_type_display }}</p>
+<p>Statut : {% if invoice.paid %}Payée{% else %}Non payée{% endif %}</p>
+<p>Date de création : {{ invoice.created_at }}</p>
+{% if invoice.comment %}<p>Commentaire : {{ invoice.comment }}</p>{% endif %}
+
+<h3>Articles</h3>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Article</th>
+      <th>Description</th>
+      <th>Quantité</th>
+      <th>Prix unitaire</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for article in articles %}
+    <tr>
+      <td>{{ article.name }}</td>
+      <td>{{ article.description }}</td>
+      <td>{{ article.quantity }}</td>
+      <td>{{ article.price }}</td>
+      <td>{{ article.total_price }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Aucun article pour cette facture.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>Total de la facture : {{ invoice.total_amount }}</p>
+<a href="{% url 'billing:index' %}">Retour aux factures</a>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            color: #333;
+        }
+
+        h1 {
+            color: #6D28D9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>FACTURE N° {{ invoice.id }}</h1>
+
+    <p>Client : {{ invoice.customer.name }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for article in invoice.invoice_articles.all %}
+                <tr>
+                    <td>{{ article.name }}</td>
+                    <td>{{ article.quantity }}</td>
+                    <td>{{ article.price }}</td>
+                    <td>{{ article.total_price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Total : {{ invoice.total_amount }}</h3>
+
+</body>
+</html>
